@@ -1,5 +1,6 @@
+
 /** Kanban board for a project with permission-aware actions. */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import ProjectNav from "../components/ProjectNav";
@@ -56,7 +57,8 @@ function ProjectBoard() {
     return due < today;
   };
 
-  const loadBoard = async (showFullPageLoader = false) => {
+  // Load project board data
+  const loadBoard = useCallback(async (showFullPageLoader = false) => {
     try {
       if (showFullPageLoader) {
         setLoading(true);
@@ -74,11 +76,11 @@ function ProjectBoard() {
         setLoading(false);
       }
     }
-  };
+  }, [projectId]);
 
   useEffect(() => {
     loadBoard(true);
-  }, [projectId]);
+  }, [loadBoard]);
 
   const handleCreateTask = async (event) => {
     event.preventDefault();
@@ -230,6 +232,7 @@ function ProjectBoard() {
                 ))}
               </select>
             </div>
+
             <div className="col-md-3">
               <label className="form-label small">Priority</label>
               <select
@@ -244,6 +247,7 @@ function ProjectBoard() {
                 <option value="critical">Critical</option>
               </select>
             </div>
+
             <div className="col-md-3">
               <label className="form-label small">Assignee</label>
               <select
@@ -260,6 +264,7 @@ function ProjectBoard() {
                 ))}
               </select>
             </div>
+
             <div className="col-md-3">
               <label className="form-label small">Due date</label>
               <select
@@ -297,6 +302,7 @@ function ProjectBoard() {
                     required
                   />
                 </div>
+
                 <div className="col-md-4 d-flex align-items-end">
                   <button
                     type="submit"
@@ -306,6 +312,7 @@ function ProjectBoard() {
                     {creating ? "Adding..." : "Add task"}
                   </button>
                 </div>
+
                 <div className="col-md-8 form-field-block">
                   <label className="form-label small" htmlFor="taskDescription">
                     <span className="form-label-icon" aria-hidden="true">📝</span>
@@ -317,15 +324,14 @@ function ProjectBoard() {
                     rows={2}
                     placeholder="What needs to be done?"
                     value={newTaskDescription}
-                    onChange={(event) =>
-                      setNewTaskDescription(event.target.value)
-                    }
+                    onChange={(event) => setNewTaskDescription(event.target.value)}
                     required
                   />
                 </div>
+
                 <div className="col-md-4 form-field-block">
                   <label className="form-label small" htmlFor="taskDueDate">
-                    <span className="form-label-icon" aria-hidden="true">📅</span>
+                    <span className="form-field-icon" aria-hidden="true">📅</span>
                     Due date <span className="text-danger">*</span>
                   </label>
                   <input
@@ -337,6 +343,7 @@ function ProjectBoard() {
                     required
                   />
                 </div>
+
                 <div className="col-md-4 col-lg-3 form-field-block">
                   <label className="form-label small" htmlFor="taskPriority">
                     <span className="form-label-icon" aria-hidden="true">⚡</span>
@@ -386,6 +393,7 @@ function ProjectBoard() {
               <div className="card-header bg-light fw-semibold text-center py-2">
                 {column.label}
               </div>
+
               <div className="card-body kanban-column p-2">
                 {tasksByStatus(column.key).map((task) => {
                   const taskId = String(task._id);
@@ -404,17 +412,19 @@ function ProjectBoard() {
                     >
                       <div className="card-body p-2">
                         <p className="fw-semibold mb-1">{task.title}</p>
+
                         <TaskLabelChips labels={task.labels} className="mb-1" />
-                        <span
-                          className={`badge mb-1 ${priorityBadgeClass(task.priority)}`}
-                        >
+
+                        <span className={`badge mb-1 ${priorityBadgeClass(task.priority)}`}>
                           {formatPriority(task.priority)}
                         </span>
+
                         {task.description && (
                           <p className="small text-muted mb-1">
                             {task.description}
                           </p>
                         )}
+
                         {task.dueDate && (
                           <p
                             className={`small mb-2 ${
@@ -425,12 +435,14 @@ function ProjectBoard() {
                             {overdue ? " (overdue)" : ""}
                           </p>
                         )}
+
                         <Link
                           className="btn btn-sm btn-outline-brand w-100 mb-2"
                           to={`/projects/${projectId}/tasks/${taskId}`}
                         >
                           Task details
                         </Link>
+
                         <label className="form-label small mb-0">Status</label>
                         <select
                           className="form-select form-select-sm mb-2"
@@ -445,6 +457,7 @@ function ProjectBoard() {
                             </option>
                           ))}
                         </select>
+
                         {canAssign ? (
                           <>
                             <label className="form-label small mb-0">
