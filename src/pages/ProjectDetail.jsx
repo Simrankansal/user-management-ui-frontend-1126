@@ -1,5 +1,5 @@
 /** Project overview: team, completion, archive, and member management. */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import ProjectNav from "../components/ProjectNav";
@@ -42,7 +42,7 @@ function ProjectDetail() {
   const [actionLoading, setActionLoading] = useState(false);
   const canManage = canManageProject(user, myRole);
 
-  const loadProject = async () => {
+const loadProject = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -57,11 +57,11 @@ function ProjectDetail() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [projectId]);
 
   useEffect(() => {
     loadProject();
-  }, [projectId]);
+  }, [loadProject]);
 
   useEffect(() => {
     if (!successMessage) {

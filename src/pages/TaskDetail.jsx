@@ -8,6 +8,7 @@ import { getProjectById, getProjectTasks } from "../api/projectApi";
 import TaskLabelChips from "../components/TaskLabelChips";
 import TaskLabelEditor from "../components/TaskLabelEditor";
 import TaskWatcherSection from "../components/TaskWatcherSection";
+
 import {
   addTaskComment,
   addTaskWatcher,
@@ -22,7 +23,7 @@ import {
   updateTaskStatus,
   uploadTaskAttachment,
 } from "../api/taskApi";
-import { formatStatus, TASK_COLUMNS } from "../constants/taskStatus";
+import { TASK_COLUMNS } from "../constants/taskStatus";
 import { formatPriority, priorityBadgeClass } from "../utils/priority";
 import {
   getStoredUser,

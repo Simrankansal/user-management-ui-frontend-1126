@@ -1,6 +1,6 @@
 /** Paginated project list with search filters and archived view. */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Link } from "react-router-dom";
 
@@ -54,65 +54,47 @@ function ProjectsList() {
 
 
 
-  const fetchProjects = async (page = 1) => {
+const fetchProjects = useCallback(
+    async (page = 1) => {
+      try {
+        setLoading(true);
+        setError("");
 
-    try {
+        const data = await getProjects({
+          page,
+          limit: pagination.limit,
+          search,
+          ownerName,
+          sort: "createdAt",
+          order,
+          archived: view === "archived" ? "true" : undefined,
+        });
 
-      setLoading(true);
-
-      setError("");
-
-
-
-      const data = await getProjects({
-
-        page,
-
-        limit: pagination.limit,
-
-        search,
-
-        ownerName,
-
-        sort: "createdAt",
-
-        order,
-
-        archived: view === "archived" ? "true" : undefined,
-
-      });
-
-
-
-      setProjects(data.projects);
-
-      setPagination(data.pagination);
-
-    } catch (fetchError) {
-
-      setError(
-
-        fetchError.response?.data?.message || "Failed to load projects"
-
-      );
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
-  };
-
-
+        setProjects(data.projects);
+        setPagination(data.pagination);
+      } catch (fetchError) {
+        setError(
+          fetchError.response?.data?.message || "Failed to load projects"
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [order, pagination.limit, ownerName, search, view]
+  );
 
   useEffect(() => {
-
     fetchProjects(pagination.page);
+  }, [fetchProjects, pagination.page]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
 
-  }, [search, ownerName, order, view, pagination.page]);
+  // useEffect(() => {
+
+  //   fetchProjects(pagination.page);
+
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+
+  // }, [search, ownerName, order, view, pagination.page]);
 
 
 
